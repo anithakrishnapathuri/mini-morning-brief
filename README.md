@@ -127,5 +127,5 @@ PostgreSQL is on Neon. The API and web app are two Vercel projects from this rep
 
 ## Time and tools
 
-- Time spent: _add your own figure_
+- Time spent: about 5 hours
 - I used Claude, an AI coding assistant, to help build this project.
