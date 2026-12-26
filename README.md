@@ -2,8 +2,8 @@
 
 Add stocks to a watchlist and get a short, fact-only brief for each one: what changed, and which written rules it met. It never gives advice, targets or predictions.
 
-- **Live app:** _add your Vercel link_
-- **Live API:** _add your API link_
+- **Live app:** https://mini-morning-brief-ebon-nine.vercel.app
+- **Live API:** https://mini-morning-brief-api-sooty-omega.vercel.app/brief
 
 ## Run it locally
 
