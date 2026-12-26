@@ -1,0 +1,50 @@
+# Start order: database, then migrations, then the import, then the API and web app.
+x-database-url: &database-url
+  DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-local-dev-only}@db:5432/brief
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+      POSTGRES_DB: brief
+    ports: ['5432:5432']
+    volumes: ['db-data:/var/lib/postgresql/data']
+    healthcheck:
+      # -h matters: during first-time setup Postgres listens on its socket only.
+      test: ['CMD', 'pg_isready', '-h', 'localhost', '-U', 'postgres', '-d', 'brief']
+      interval: 2s
+      retries: 30
+
+  migrate:
+    build: ./api
+    command: npm run migrate up
+    environment: *database-url
+    depends_on:
+      db: { condition: service_healthy }
+
+  import:
+    build: ./importer
+    environment: *database-url
+    volumes: ['./data:/data:ro']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    build: ./api
+    environment:
+      <<: *database-url
+      PORT: 4000
+    ports: ['4000:4000']
+    depends_on:
+      import: { condition: service_completed_successfully }
+
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:4000
+    ports: ['3000:3000']
+    depends_on: [api]
+
+volumes:
+  db-data:
